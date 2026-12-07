@@ -1,0 +1,20 @@
+# Maven
+target/
+
+# NetBeans
+nbproject/private/
+build/
+nbbuild/
+dist/
+nbdist/
+.nb-gradle/
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+
+# Configurações locais
+.env
+
+# Configuração local do Hibernate
+src/main/resources/hibernate.cfg.xml
