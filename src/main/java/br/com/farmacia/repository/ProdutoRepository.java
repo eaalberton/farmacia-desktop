@@ -10,4 +10,6 @@ public interface ProdutoRepository {
     
     void salvar(Produto produto);
     
+    Produto buscarPorId(Long id);
+    
 }

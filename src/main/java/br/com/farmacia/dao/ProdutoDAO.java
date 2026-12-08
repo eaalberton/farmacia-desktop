@@ -34,5 +34,14 @@ public class ProdutoDAO implements ProdutoRepository{
             throw new RuntimeException("Erro ao salvar produto.", e);
         }
     }
+
+    @Override
+    public Produto buscarPorId(Long id) {
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            return session.find(Produto.class, id);
+        } catch (Exception e) {
+            throw new RuntimeException("Erro ao buscar produto por ID.", e);
+        }
+    }
     
 }
