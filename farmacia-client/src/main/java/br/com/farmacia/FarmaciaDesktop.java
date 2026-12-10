@@ -1,8 +1,6 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- */
-
 package br.com.farmacia;
+
+import br.com.farmacia.client.ProdutoFacadeClient;
 
 /**
  *
@@ -11,6 +9,17 @@ package br.com.farmacia;
 public class FarmaciaDesktop {
 
     public static void main(String[] args) {
-        System.out.println("Hello World!");
+
+        try (ProdutoFacadeClient client = new ProdutoFacadeClient()) {
+
+            var produtos = client.getFacade().listarTodos();
+
+            System.out.println("Conexão remota realizada com sucesso!");
+            System.out.println("Produtos encontrados: " + produtos.size());
+
+        } catch (Exception e) {
+            System.err.println("Erro ao acessar o EJB remoto:");
+            e.printStackTrace();
+        }
     }
 }
