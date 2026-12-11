@@ -1,6 +1,8 @@
 package br.com.farmacia;
 
-import br.com.farmacia.client.ProdutoFacadeClient;
+import br.com.farmacia.controller.ProdutoController;
+import br.com.farmacia.view.produto.ProdutoView;
+import javax.swing.SwingUtilities;
 
 /**
  *
@@ -10,16 +12,18 @@ public class FarmaciaDesktop {
 
     public static void main(String[] args) {
 
-        try (ProdutoFacadeClient client = new ProdutoFacadeClient()) {
+        SwingUtilities.invokeLater(() -> {
+            try {
+                ProdutoView view = new ProdutoView();
 
-            var produtos = client.getFacade().listarTodos();
+                new ProdutoController(view);
 
-            System.out.println("Conexão remota realizada com sucesso!");
-            System.out.println("Produtos encontrados: " + produtos.size());
+                view.setVisible(true);
 
-        } catch (Exception e) {
-            System.err.println("Erro ao acessar o EJB remoto:");
-            e.printStackTrace();
-        }
+            } catch (Exception e) {
+                System.err.println("Erro ao iniciar a aplicação:");
+                e.printStackTrace();
+            }
+        });
     }
 }
