@@ -1,7 +1,9 @@
 package br.com.farmacia.view.produto;
 
+import br.com.farmacia.api.dto.ProdutoDTO;
 import javax.swing.*;
 import java.awt.*;
+import java.math.BigDecimal;
 
 /**
  *
@@ -17,8 +19,8 @@ public class ProdutoForm extends JDialog {
     private final JButton btnSalvar;
     private final JButton btnCancelar;
 
-    public ProdutoForm(JFrame parent) {
-        super(parent, "Novo produto", true);
+    public ProdutoForm(JFrame parent, ProdutoDTO produto) {
+        super(parent, produto == null ? "Novo produto" : "Editar produto", true);
 
         txtNome = new JTextField(20);
         txtPrincipioAtivo = new JTextField(20);
@@ -29,6 +31,10 @@ public class ProdutoForm extends JDialog {
         btnCancelar = new JButton("Cancelar");
 
         configurarJanela();
+        
+        if (produto != null) {
+            preencherCampos(produto);
+        }
     }
 
     private void configurarJanela() {
@@ -60,21 +66,40 @@ public class ProdutoForm extends JDialog {
         pack();
         setLocationRelativeTo(getParent());
     }
-
-    public String getNome() {
-        return txtNome.getText();
+    
+    private void preencherCampos(ProdutoDTO produto) {
+        txtNome.setText(produto.getNome());
+        txtPrincipioAtivo.setText(produto.getPrincipioAtivo());
+        txtPreco.setText(produto.getPreco().toString());
+        txtQuantidadeEstoque.setText(
+                produto.getQuantidadeEstoque().toString()
+        );
     }
+    
+    public ProdutoDTO getProdutoDTO(Long id) {
+        String nome = txtNome.getText().trim();
+        String principioAtivo = txtPrincipioAtivo.getText().trim();
+        String precoTexto = txtPreco.getText().trim();
+        String quantidadeTexto = txtQuantidadeEstoque.getText().trim();
 
-    public String getPrincipioAtivo() {
-        return txtPrincipioAtivo.getText();
-    }
+        if (nome.isEmpty() || principioAtivo.isEmpty()
+                || precoTexto.isEmpty() || quantidadeTexto.isEmpty()) {
+            throw new IllegalArgumentException("Preencha todos os campos.");
+        }
 
-    public String getPreco() {
-        return txtPreco.getText();
-    }
+        try {
+            BigDecimal preco = new BigDecimal(precoTexto);
+            Integer quantidade = Integer.valueOf(quantidadeTexto);
 
-    public String getQuantidadeEstoque() {
-        return txtQuantidadeEstoque.getText();
+            return new ProdutoDTO(
+                    id, nome, principioAtivo, preco, quantidade
+            );
+
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException(
+                    "Informe um preço e uma quantidade válidos."
+            );
+        }
     }
 
     public JButton getBtnSalvar() {

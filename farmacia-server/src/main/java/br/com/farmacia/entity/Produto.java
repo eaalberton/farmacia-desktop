@@ -42,6 +42,14 @@ public class Produto {
         this.quantidadeEstoque = quantidadeEstoque;
     }
     
+    public Produto(Long id, String nome, String principioAtivo, BigDecimal preco, Integer quantidadeEstoque) {
+        this.id = id;
+        this.nome = nome;
+        this.principioAtivo = principioAtivo;
+        this.preco = preco;
+        this.quantidadeEstoque = quantidadeEstoque;
+    }
+    
     public Long getId() {
         return id;
     }

@@ -11,6 +11,8 @@ public interface ProdutoRepository {
     
     void salvar(Produto produto);
     
+    void atualizar(Produto produto);
+    
     Produto buscarPorId(Long id);
     
     List<Produto> listarTodos();

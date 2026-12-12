@@ -10,10 +10,13 @@ import java.util.List;
  */
 @Remote
 public interface ProdutoFacadeRemote {
+    
+    ProdutoDTO salvar(ProdutoDTO produto);
+    
+    ProdutoDTO atualizar(ProdutoDTO produto);
 
     ProdutoDTO buscarPorId(Long id);
 
     List<ProdutoDTO> listarTodos();
 
-    ProdutoDTO salvar(ProdutoDTO produto);
 }

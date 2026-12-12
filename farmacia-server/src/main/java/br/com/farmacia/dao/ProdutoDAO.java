@@ -25,6 +25,15 @@ public class ProdutoDAO implements ProdutoRepository {
             throw new RuntimeException("Erro ao salvar produto.", e);
         }
     }
+    
+    @Override
+    public void atualizar(Produto produto) {
+        try {
+            entityManager.merge(produto);
+        } catch (Exception e) {
+            throw new RuntimeException("Erro ao atualizar produto.", e);
+        }
+    }
 
     @Override
     public Produto buscarPorId(Long id) {

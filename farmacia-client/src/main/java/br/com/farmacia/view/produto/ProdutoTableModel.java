@@ -50,4 +50,8 @@ public class ProdutoTableModel extends AbstractTableModel {
         this.produtos = new ArrayList<>(produtos);
         fireTableDataChanged();
     }
+    
+    public ProdutoDTO getProduto(int rowIndex) {
+        return produtos.get(rowIndex);
+    }
 }

@@ -4,7 +4,6 @@ import br.com.farmacia.api.dto.ProdutoDTO;
 import br.com.farmacia.client.ProdutoFacadeClient;
 import br.com.farmacia.view.produto.ProdutoForm;
 import br.com.farmacia.view.produto.ProdutoView;
-import java.math.BigDecimal;
 import javax.naming.NamingException;
 import javax.swing.JOptionPane;
 
@@ -29,6 +28,7 @@ public class ProdutoController {
     private void configurarEventos() {
         view.getBtnAtualizar().addActionListener(e -> carregarProdutos());
         view.getBtnNovo().addActionListener(e -> abrirFormulario());
+        view.getBtnEditar().addActionListener(e -> editarProduto());
     }
 
     private void carregarProdutos() {
@@ -59,7 +59,7 @@ public class ProdutoController {
     }
     
     private void abrirFormulario() {
-        ProdutoForm form = new ProdutoForm(view);
+        ProdutoForm form = new ProdutoForm(view, null);
 
         form.getBtnCancelar().addActionListener(e -> form.dispose());
 
@@ -70,28 +70,7 @@ public class ProdutoController {
     
     private void salvarProduto(ProdutoForm form) {
         try {
-            String nome = form.getNome().trim();
-            String principioAtivo = form.getPrincipioAtivo().trim();
-            String precoTexto = form.getPreco().trim();
-            String quantidadeTexto = form.getQuantidadeEstoque().trim();
-
-            if (nome.isEmpty() || principioAtivo.isEmpty()
-                    || precoTexto.isEmpty() || quantidadeTexto.isEmpty()) {
-                JOptionPane.showMessageDialog(
-                        form,
-                        "Preencha todos os campos.",
-                        "Validação",
-                        JOptionPane.WARNING_MESSAGE
-                );
-                return;
-            }
-
-            BigDecimal preco = new BigDecimal(precoTexto);
-            Integer quantidade = Integer.valueOf(quantidadeTexto);
-
-            ProdutoDTO produto = new ProdutoDTO(
-                    null, nome, principioAtivo, preco, quantidade
-            );
+            ProdutoDTO produto = form.getProdutoDTO(null);
 
             facadeClient.getFacade().salvar(produto);
 
@@ -103,10 +82,10 @@ public class ProdutoController {
                     "Produto cadastrado com sucesso!"
             );
 
-        } catch (NumberFormatException e) {
+        } catch (IllegalArgumentException e) {
             JOptionPane.showMessageDialog(
                     form,
-                    "Informe um preço e uma quantidade válidos.",
+                    e.getMessage(),
                     "Dados inválidos",
                     JOptionPane.WARNING_MESSAGE
             );
@@ -119,5 +98,68 @@ public class ProdutoController {
                     JOptionPane.ERROR_MESSAGE
             );
         }
+    }
+    
+    private void atualizarProduto(ProdutoForm form, ProdutoDTO produtoOriginal) {
+        try {
+            ProdutoDTO produtoAtualizado = form.getProdutoDTO(
+                    produtoOriginal.getId()
+            );
+
+            facadeClient.getFacade().atualizar(produtoAtualizado);
+
+            form.dispose();
+            carregarProdutos();
+
+            JOptionPane.showMessageDialog(
+                    view,
+                    "Produto atualizado com sucesso!"
+            );
+
+        } catch (IllegalArgumentException e) {
+            JOptionPane.showMessageDialog(
+                    form,
+                    e.getMessage(),
+                    "Dados inválidos",
+                    JOptionPane.WARNING_MESSAGE
+            );
+
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(
+                    form,
+                    "Erro ao atualizar produto: " + e.getMessage(),
+                    "Erro",
+                    JOptionPane.ERROR_MESSAGE
+            );
+        }
+    }
+    
+    private void editarProduto() {
+        int linhaSelecionada = view.getTabela().getSelectedRow();
+
+        if (linhaSelecionada == -1) {
+            JOptionPane.showMessageDialog(
+                    view,
+                    "Selecione um produto para editar.",
+                    "Atenção",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        int indiceModelo = view.getTabela()
+                .convertRowIndexToModel(linhaSelecionada);
+
+        ProdutoDTO produto = view.getTableModel().getProduto(indiceModelo);
+
+        ProdutoForm form = new ProdutoForm(view, produto);
+
+        form.getBtnCancelar().addActionListener(e -> form.dispose());
+
+        form.getBtnSalvar().addActionListener(
+                e -> atualizarProduto(form, produto)
+        );
+
+        form.setVisible(true);
     }
 }

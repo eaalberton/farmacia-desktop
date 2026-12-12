@@ -19,6 +19,35 @@ public class ProdutoService {
 
     public void salvarProduto(Produto produto) {
 
+        validarDados(produto);
+
+        produtoRepository.salvar(produto);
+    }
+    
+    public void atualizarProduto(Produto produto) {
+
+        if (produto.getId() == null) {
+            throw new IllegalArgumentException("O ID do produto é obrigatório para atualização.");
+        }
+        
+        if (produtoRepository.buscarPorId(produto.getId()) == null) {
+            throw new IllegalArgumentException("Produto não encontrado.");
+        }
+
+        validarDados(produto);
+
+        produtoRepository.atualizar(produto);
+    }
+    
+    public Produto buscarPorId(Long id) {
+        return produtoRepository.buscarPorId(id);
+    }
+    
+    public List<Produto> listarTodos() {
+        return produtoRepository.listarTodos();
+    }
+    
+    private void validarDados(Produto produto) {
         if (produto.getNome() == null || produto.getNome().isBlank()) {
             throw new IllegalArgumentException("O nome do produto é obrigatório.");
         }
@@ -34,15 +63,5 @@ public class ProdutoService {
         if (produto.getQuantidadeEstoque() == null || produto.getQuantidadeEstoque() < 0) {
             throw new IllegalArgumentException("A quantidade em estoque não pode ser negativa.");
         }
-
-        produtoRepository.salvar(produto);
-    }
-    
-    public Produto buscarPorId(Long id) {
-        return produtoRepository.buscarPorId(id);
-    }
-    
-    public List<Produto> listarTodos() {
-        return produtoRepository.listarTodos();
     }
 }

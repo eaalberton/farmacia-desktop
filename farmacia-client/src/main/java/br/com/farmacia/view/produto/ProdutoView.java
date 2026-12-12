@@ -13,6 +13,8 @@ public class ProdutoView extends JFrame {
     private final JTable tabela;
     private final JButton btnAtualizar;
     private final JButton btnNovo;
+    private final JButton btnEditar;
+
 
     public ProdutoView() {
         super("Farmácia Desktop");
@@ -21,6 +23,7 @@ public class ProdutoView extends JFrame {
         tabela = new JTable(tableModel);
         btnAtualizar = new JButton("Atualizar");
         btnNovo = new JButton("Novo produto");
+        btnEditar = new JButton("Editar");
 
         configurarJanela();
     }
@@ -37,6 +40,7 @@ public class ProdutoView extends JFrame {
 
         JPanel painelBotoes = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         painelBotoes.add(btnNovo);
+        painelBotoes.add(btnEditar);
         painelBotoes.add(btnAtualizar);
 
         painel.add(painelBotoes, BorderLayout.SOUTH);
@@ -47,6 +51,10 @@ public class ProdutoView extends JFrame {
     public ProdutoTableModel getTableModel() {
         return tableModel;
     }
+    
+    public JTable getTabela() {
+        return tabela;
+    }
 
     public JButton getBtnAtualizar() {
         return btnAtualizar;
@@ -54,5 +62,9 @@ public class ProdutoView extends JFrame {
     
     public JButton getBtnNovo() {
         return btnNovo;
+    }
+    
+    public JButton getBtnEditar() {
+        return btnEditar;
     }
 }
