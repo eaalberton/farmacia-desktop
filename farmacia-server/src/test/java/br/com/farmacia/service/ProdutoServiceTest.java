@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -36,6 +37,70 @@ public class ProdutoServiceTest {
         produtoService.salvarProduto(produto);
         
         verify(produtoRepository).salvar(produto);
+    }
+    
+    @Test
+    void deveAtualizarProduto() {
+        Produto produto = criarProdutoValido();
+        produto.setId(1L);
+
+        when(produtoRepository.buscarPorId(1L))
+            .thenReturn(produto);
+
+        produtoService.atualizarProduto(produto);
+
+        verify(produtoRepository).buscarPorId(1L);
+        verify(produtoRepository).atualizar(produto);
+    }
+    
+    @Test
+    void deveRejeitarAtualizacaoSemId() {
+        Produto produto = criarProdutoValido();
+
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> produtoService.atualizarProduto(produto)
+        );
+
+        verify(produtoRepository, Mockito.never())
+            .atualizar(produto);
+    }
+    
+    @Test
+    void deveRejeitarAtualizacaoDeProdutoInexistente() {
+        Produto produto = criarProdutoValido();
+        produto.setId(999L);
+
+        when(produtoRepository.buscarPorId(999L))
+            .thenReturn(null);
+
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> produtoService.atualizarProduto(produto)
+        );
+
+        verify(produtoRepository).buscarPorId(999L);
+        verify(produtoRepository, Mockito.never())
+            .atualizar(produto);
+    }
+    
+    @Test
+    void deveRejeitarAtualizacaoComPrecoZerado() {
+        Produto produto = criarProdutoValido();
+        produto.setId(1L);
+        produto.setPreco(BigDecimal.ZERO);
+
+        when(produtoRepository.buscarPorId(1L))
+            .thenReturn(produto);
+
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> produtoService.atualizarProduto(produto)
+        );
+
+        verify(produtoRepository).buscarPorId(1L);
+        verify(produtoRepository, org.mockito.Mockito.never())
+            .atualizar(produto);
     }
     
     @Test
